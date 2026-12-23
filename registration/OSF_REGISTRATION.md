@@ -2,7 +2,7 @@
 
 Registration of a confirmatory test on data from January 2025 to September 2026.
 
-- Author: [name of the registrant]
+- Author: Mingu Lee, University of Seoul
 - Prepared: 23 December 2026
 - Status of the later data: not downloaded and not opened for this study. Exposure in the author's other projects is listed in section 6.
 
@@ -24,9 +24,13 @@ All three concern one-hour forecasts and use the scores defined in section 4.
 
 **Also reported.** The absorbed share, 1 − (size gain with the strong baseline) / (size gain with HAR plus hour of week), with its interval; it is interpreted only if (a) is supported. The same reduction and share starting from the plain HAR baseline. The size gain left in the strong baseline, compared with 1% of the baseline loss and described as below, above, or not separated from 1%. We will not claim that it is zero.
 
+The slope of the next return, divided by the strong-baseline volatility forecast, on the trend, estimated directly in the later sample and expressed in basis points at a typical trend and at |z| = 2, with 98.33% intervals. It decides nothing. In 2022–24 it was −0.5 bp (−1.1 to 0.2) and −1.0 bp (−2.5 to 0.4). The slope is pooled over contract-hours, and the volatility forecast is v₁ in section 4. A typical trend is |z| = 0.905, the root mean square in 2022–24, and basis points use the 2022–24 median hourly volatility of 74.6 bp; both stay fixed. `scripts/13_slope.py` computes it from the saved scores after the decisions are made.
+
 **What (a) cannot show.** In simulated data where the trend had no effect on later variance, adding it to a HAR baseline still gave a small gain (about 0.02 × 10⁻³), because it corrects noise in realised variance. That is under 1% of the 2022–24 estimate. Support for (a) means that the trend helps a HAR forecast, not that it causes volatility.
 
 **What (b) cannot show.** The range and the downside share overlap with the trend. In simulated data where the trend truly raises later variance, the strong baseline absorbed about 40% of the size gain. Support for (b) therefore means that common volatility variables can stand in for the trend, not that the trend has no causal role.
+
+**What (c) cannot show.** The sign-flipping part measures the direction signal in our own forecast, which is linear in the trend with one coefficient for all contracts. If that forecast is close to zero, (c) can hold even when a different model would find direction. Support for (c) therefore refers to this forecast, not to every possible one.
 
 ## 3. Data and exclusion rules
 
