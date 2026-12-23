@@ -55,3 +55,7 @@ To start from the raw data, run `scripts/01` to `scripts/11` in order. This down
   url    = {https://github.com/Min9s/momentum-paper}
 }
 ```
+
+## License
+
+The code is under the [MIT License](LICENSE); the text and figures of the paper are not covered by it.
