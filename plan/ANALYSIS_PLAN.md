@@ -1,6 +1,6 @@
 # What Does Short-Horizon Momentum Know That Volatility Does Not?
 
-Registration of a confirmatory test on data from January 2025 to September 2026.
+Analysis plan, fixed before opening the data from January 2025 to September 2026.
 
 - Author: Mingu Lee, University of Seoul
 - Prepared: 23 December 2026
@@ -112,23 +112,26 @@ Power is high if the 2022–24 estimates are true and **low if the true size eff
 
 One command downloads the data, selects contracts, estimates the models and writes the decisions:
 
-    .venv/bin/python scripts/confirm.py --open --registration <link to this registration>
+    .venv/bin/python scripts/confirm.py --open --commit <GitHub address of the commit that contains this plan>
 
-It refuses to run without a registration link, if the code differs from the manifest below, if there are uncommitted changes, or if scores already exist. Scores appear only at the end. An error before that prints its type and location only; it may be fixed, logged and registered as an amendment before running again. After scores appear nothing is changed: any later correction is reported next to the original result. Results will be reported whatever they show.
+It refuses to run without the address of the current pushed commit, if the code differs from the manifest below, if there are uncommitted changes, or if scores already exist. Scores appear only at the end. An error before that prints its type and location only; it may be fixed, logged and committed as a dated amendment before running again. After scores appear nothing is changed: any later correction is reported next to the original result. Results will be reported whatever they show.
 
 The command was rehearsed from start to finish with 2024 in place of the later sample. Its scores matched the 2024 part of the main analysis (largest difference 0).
 
+**Where the plan is fixed.** This plan and the code are committed and pushed to the author's private GitHub repository before the later data are downloaded. The plan has not been submitted to any outside registry. While the repository is private, readers cannot check the timing themselves, and commit dates alone are not independent proof.
+
 ## 9. Code
 
-- SHA-256 of the manifest `registration/CODE_SHA256.txt`: `6a3456088a1e26ff400c08517c001459cacd534e04ae2a239526cde7a0fdfb3f`
+- SHA-256 of the manifest `plan/CODE_SHA256.txt`: `522834aefc6c437054ff5b49bfbec65dfef2de4c09c9c64c57d7e62ffbd29225`
 - The manifest lists the SHA-256 of every file that determines the result: `src/`, `scripts/confirm.py`, `config/` and `requirements.txt`. Python 3.12.0, macOS.
+- One of these files, `scripts/confirm.py`, was changed after the first version of this plan. It now asks for a GitHub commit address and reads the manifest from `plan/`. Models, variables, thresholds and data rules are unchanged, and the 2024 rehearsal was repeated with identical scores.
 
 ```
 854e41272330e2f04c0f6fb13b17faa8612c83e28e344b3674da58e1da661fc6  config/confirm.json
 1cf0e7808f6381b37e1162dd999c9599fa67dd713205b8852b5c43629bbae9a4  config/excluded.json
 30c3da35f8cd25f91c5c165fee2e13704e8ac269c18cfd229b3aa088f39cbf0b  config/known_names.json
 073350293c9a7ab6538d962a77d5982b9bf953e5140aa9d9cec6c7f479f39ce9  requirements.txt
-ab06f6e40a470e396c387a3bcdf171024e4d7a9562b2a32abc03b8182c66cd1d  scripts/confirm.py
+85846e1dfd9c45b780bca0b980915309af678cab5830738fec0d968a1e8b277b  scripts/confirm.py
 e0150761e52e734e42b81a316f67792ea884ce2f87b05589b026c15e75f2451d  src/archive.py
 7bc7e3d7ff63a0fd5437b189e5e58f3cadd910c4c45ffdb783be58310af3b325  src/decide.py
 c1fde157d72fa018b343fc2fa22c69625d734c096e548f3ce615f6a8e134e969  src/inference.py

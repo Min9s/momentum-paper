@@ -1,7 +1,7 @@
 """One command for the later sample.
 
   confirm.py --rehearse                       run everything with 2024 standing in for the later sample
-  confirm.py --open --registration URL        January 2025 to September 2026, once
+  confirm.py --open --commit URL              January 2025 to September 2026, once
 
 Scores are written only at the end. An error prints its type and place, not data.
 """
@@ -13,6 +13,7 @@ import numpy as np, pandas as pd
 import archive, decide, inference as inf, model, panel, universe
 CFG = json.loads((R / "config/confirm.json").read_text()); RAW = R / "data/raw"
 FROZEN = ["src/*.py", "scripts/confirm.py", "config/*.json", "requirements.txt"]
+REPO = "https://github.com/Min9s/momentum-paper"
 TEN = [t + "USDT" for t in "BTC ETH SOL BNB XRP ADA DOGE LINK LTC AVAX".split()]
 
 def manifest():
@@ -107,19 +108,20 @@ def run(first_month, last_month, work, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--rehearse", action="store_true"); g.add_argument("--open", action="store_true"); g.add_argument("--manifest", action="store_true")
-    ap.add_argument("--registration"); a = ap.parse_args()
+    ap.add_argument("--commit"); a = ap.parse_args()
     if a.manifest:
-        (R / "registration/CODE_SHA256.txt").write_text(manifest()); print(hashlib.sha256(manifest().encode()).hexdigest()); sys.exit()
+        (R / "plan/CODE_SHA256.txt").write_text(manifest()); print(hashlib.sha256(manifest().encode()).hexdigest()); sys.exit()
     kind = "rehearsal" if a.rehearse else "confirmation"; out, work = R / "results" / kind, R / "data" / kind; lock = out / "OPENED.json"
     if a.open:
         git = lambda *c: subprocess.run(["git", *c], cwd=R, capture_output=True, text=True).stdout.strip()
-        problems = [m for bad, m in ((not re.match(r"https://(www\.)?(osf\.io|doi\.org)/\w", a.registration or ""), "give the public registration link"),
-            (not (R / "registration/CODE_SHA256.txt").exists() or (R / "registration/CODE_SHA256.txt").read_text() != manifest(), "code differs from the registered manifest"),
+        problems = [m for bad, m in ((a.commit != f"{REPO}/commit/{git('rev-parse', 'HEAD')}" or git("remote", "get-url", "origin") != REPO + ".git" or git("rev-parse", "origin/main") != git("rev-parse", "HEAD"),
+             "give the GitHub address of the current commit, after pushing it"),
+            (not (R / "plan/CODE_SHA256.txt").exists() or (R / "plan/CODE_SHA256.txt").read_text() != manifest(), "code differs from the frozen manifest"),
             (bool(git("status", "--porcelain")), "commit or remove local changes first"), ((out / "hypotheses.json").exists(), "scores already exist; the sample opens once")) if bad]
         if problems:
             sys.exit("Not opened: " + "; ".join(problems))
         out.mkdir(parents=True, exist_ok=True); log = json.loads(lock.read_text()) if lock.exists() else []
-        log.append({"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "registration": a.registration, "commit": git("rev-parse", "HEAD")}); lock.write_text(json.dumps(log, indent=1))
+        log.append({"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "commit_url": a.commit, "commit": git("rev-parse", "HEAD")}); lock.write_text(json.dumps(log, indent=1))
     out.mkdir(parents=True, exist_ok=True); first, last = CFG[kind]
     try:
         res = run(first, last, work, out)
