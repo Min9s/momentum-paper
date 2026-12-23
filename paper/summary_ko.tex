@@ -1,0 +1,44 @@
+% Build with a Korean serif font (Nanum Myeongjo) in the folder named by \fontfolder.
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[top=1.9cm,bottom=1.6cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{fontspec,graphicx,setspace,enumitem,titlesec}
+\setmainfont[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic]{texgyrepagella}
+\providecommand{\fontfolder}{./fonts/}
+\newfontfamily\hangul[Path=\fontfolder,BoldFont=NanumMyeongjo-Bold.ttf]{NanumMyeongjo-Regular.ttf}
+% Hangul in Nanum Myeongjo, everything else in Pagella; lines break only at spaces.
+\newXeTeXintercharclass\K \newcount\ch \ch="AC00 \loop\XeTeXcharclass\ch=\K \advance\ch by 1 \ifnum\ch<"D7A4 \repeat
+\XeTeXinterchartoks 0 \K={\hangul}\XeTeXinterchartoks 4095 \K={\hangul}\XeTeXinterchartoks \K 0={\rmfamily}\XeTeXinterchartoks 4095 0={\rmfamily}
+\XeTeXinterchartokenstate=1 \emergencystretch=2em
+\setstretch{1.28}\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\pagestyle{empty}
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}\titlespacing*{\section}{0pt}{8pt}{2pt}
+\newcommand{\n}[1]{\ifcsname n@#1\endcsname\csname n@#1\endcsname\else\errmessage{Missing number: #1}\fi}
+\input{numbers.tex}
+\begin{document}\fontsize{10}{13}\selectfont
+\begin{center}
+{\Large\bfseries 단기 모멘텀은 변동성이 모르는 무엇을 아는가}\\[4pt]
+Mingu Lee, 서울시립대학교 \quad 2026년 12월
+\end{center}
+
+\section{질문}
+지난 한 시간 동안 가격이 한쪽으로 움직였다면 다음 한 시간에 대해 무엇을 알 수 있을까? 같은 방향으로 더 간다는 뜻일 수도 있고, 어느 쪽이든 크게 움직인다는 뜻일 수도 있다. 뒤의 것은 변동성에 관한 정보인데, 변동성은 추세를 보지 않고도 예측할 수 있다. 그렇다면 흔히 쓰는 변동성 변수를 이미 알고 있을 때 추세는 무엇을 더 알려 줄까?
+
+\section{방법}
+매달 Binance에서 거래대금이 가장 많은 무기한 선물 30개를 골라, 매시 정각에 다음 60분을 예측했다. 변동성 예측에 추세를 더해 나아진 만큼을 움직임의 \textbf{크기}에 관한 정보로 보았다. \textbf{방향} 신호는 미래의 가격 경로를 위아래로 뒤집었을 때 부호가 바뀌는 점수로 쟀다. 가설과 코드는 2022\textasciitilde2024년 결과를 보고 정해 고정했고, 2025년 1월부터 2026년 9월까지의 자료로 한 번 확인했다.
+
+\begin{center}\includegraphics[width=.97\linewidth]{figures/baselines_ko.pdf}\end{center}
+\vspace{-5pt}
+{\footnotesize\setstretch{1.12}\textbf{그림 1.} 변동성 예측이 강해질수록 추세가 보태는 것은 줄어든다. 점은 추세를 더했을 때 예측 손실(QLIKE)이 줄어든 비율이고, 선은 98.33\% 구간이다. HAR은 지난 1시간·1일·1주의 변동성만 쓴 예측이다. 강한 기준은 여기에 요일·시각, 하락 움직임, 시장 변동성, 거래량 등을 더한 것이고, 범위는 고가와 저가의 차이다. 빈 점은 결과를 본 뒤 추가한 계산이다.\par}
+
+\section{결과}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=1pt]
+\item \textbf{추세는 단순한 변동성 예측을 개선한다.} 과거 변동성과 요일·시각만 쓰는 예측에 추세를 더하면 손실이 \n{new.pa}\% 줄었다.
+\item \textbf{그 개선의 대부분은 흔한 변동성 변수에 이미 들어 있다.} 강한 기준에서는 개선이 \n{new.pr}\%에 그쳐, 처음 개선의 \n{new.s}\%가 흡수됐다. 2025년 10월 급락일 이틀을 빼면 \n{nc.s}\%다. 남은 개선은 손실의 1\%보다 작지만 0은 아니다.
+\item \textbf{예측에 담긴 방향 신호는 의미 있는 크기보다 작다.} 신호의 구간 상한은 시간당 2bp의 수익률에 해당하는 기준값의 \n{new.c.upratio}\%였다.
+\end{enumerate}
+
+\section{한계}
+급락일 이틀이 처음 개선의 \n{crash.a}\%를 만들었으므로 평균은 드문 사건에 크게 좌우된다. 흡수됐다는 것은 다른 변수로 대신할 수 있다는 뜻이지, 추세가 변동성의 원인이 아니라는 뜻은 아니다. 방향 결과는 이 연구의 예측식에 대한 것이며, 추세가 아주 강할 때 2bp가 넘는 기대수익률까지 배제하지는 못한다. 거래소 한 곳의 암호자산만 다루었고 매매 수익은 검증하지 않았다. 분석 계획은 외부 기관에 등록하지 않았다.
+
+\vfill
+{\footnotesize 논문, 코드, 결과: https://github.com/Min9s/momentum-paper\\ 이 연구에는 Anthropic의 AI Claude를 설계, 코드, 문헌 검색, 초안 작성에 사용했다.}
+\end{document}

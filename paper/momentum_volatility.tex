@@ -56,7 +56,7 @@ If $R$ is the sum of short returns $r_1,\dots,r_m$ and $RV$ is the sum of their 
 z^2 = 1+\frac{\sum_{i\neq j} r_i r_j}{\sum_i r_i^2}.
 \label{eq:cross}
 \end{equation}
-The squared trend is large when short returns had the same sign and small when they cancelled. It does not grow merely because the price moved a lot, since that is already in $RV$. Two hours with the same realised variance can therefore have very different trends: one in which the price climbed steadily, and one in which it swung back and forth and ended where it began. The baselines below all contain past realised variance, so what they lack is the second term in (\ref{eq:cross}).
+Equation (\ref{eq:cross}) is exact when the short returns do not overlap, and holds approximately for the realised variance used here, which averages over five starting minutes. The squared trend is large when short returns had the same sign and small when they cancelled. It does not grow merely because the price moved a lot, since that is already in $RV$. Two hours with the same realised variance can therefore have very different trends: one in which the price climbed steadily, and one in which it swung back and forth and ended where it began. The baselines below all contain past realised variance, so what they lack is the second term in (\ref{eq:cross}).
 
 Three nested forecasts of the next return give the two gains. All are normal distributions for the return $r$ over the next hour:
 \begin{equation}
@@ -108,7 +108,7 @@ The strong baseline adds the variables that a volatility forecaster would common
 
 The trend enters each forecast in the same way. The variables $z^2$ and $z$ are added to the regression for log variance, and the mean is $\mu=b\sqrt{v_1}\,z$ with one coefficient $b$ for all contracts. Levels differ by contract and all slopes are common. Coefficients are re-estimated at the start of each month on all data available by then, beginning in January 2021. As a check on the linear form, boosted regression trees use the inputs of the strong baseline and are re-estimated every quarter.
 
-Three predictions were fixed before the second sample was downloaded. The trend improves the HAR forecast with hour-of-week effects; the improvement is smaller with the strong baseline; and the sign-flipping part is below the reference size. I wrote them after seeing the results for 2022--2024, so that period is exploratory. The models, reference sizes and code were then fixed in a private repository, and the later sample was opened once. The plan was not registered with an outside body, and readers cannot yet verify its timing. Before the test, a simulation based on 2022--2024 gave a \n{pow.full}\% chance of supporting all three predictions if the effects were as large as estimated, and only \n{pow.half}\% if the size effects were half as large.
+Three predictions were fixed before the second sample was downloaded. The trend improves the HAR forecast with hour-of-week effects; the improvement is smaller with the strong baseline; and the sign-flipping part is below the reference size. I wrote them after seeing the results for 2022--2024, so that period is exploratory. The models, reference sizes and code were then fixed in a repository, private at the time, and the later sample was opened once. The plan was not registered with an outside body. The history of the public repository shows that the plan was committed before the results, but commit dates are not certified by an outside body. Before the test, a simulation based on 2022--2024 gave a \n{pow.full}\% chance of supporting all three predictions if the effects were as large as estimated, and only \n{pow.half}\% if the size effects were half as large.
 
 \begin{figure}[t]
 \includegraphics[width=\linewidth]{figures/baselines.pdf}
@@ -197,7 +197,7 @@ A direct estimate of the slope gives a less definite answer for strong trends. T
 
 \section{Discussion}
 
-The past trend is mostly another view of volatility at this horizon. A long one-way move widens the price range, raises the downside share when prices fall, and often happens when the whole market is moving. A forecaster who already uses these variables gains little from adding the trend. One who uses only past realised variance and the hour of the week gains more, and in this sample gained most of it in one hour of the crash.
+At this horizon, much of what the past trend says about volatility is already in common volatility variables. A long one-way move widens the price range, raises the downside share when prices fall, and often happens when the whole market is moving. A forecaster who already uses these variables gains little from adding the trend. One who uses only past realised variance and the hour of the week gains more, and in this sample gained most of it in one hour of the crash.
 
 The absence of a sizeable direction signal fits what is known about short horizons. \citet{christoffersen2006} show that forecastable volatility makes the sign of returns forecastable when the expected return is not zero, and that the effect should be weak at daily and higher frequencies because expected returns are then so small. Information about the size of the next hour's move need not become information about its sign.
 
@@ -213,8 +213,11 @@ The later sample was unused by this study, but it was not unknown. The main even
 
 Short-horizon momentum knows a little that volatility variables do not, and what it knows is mainly about size. In hourly forecasts for heavily traded cryptocurrency futures, the past trend improves a standard volatility model. Common volatility variables absorb \n{new.s}\% of that improvement in the later sample, and \n{nc.s}\% without the two crash days. The rest is less than 1\% of the baseline loss but not zero. The direction signal in the forecast is smaller than the size set in advance as meaningful. A study that finds that a trend predicts what comes next should first check how much of the result a good volatility forecast would have delivered.
 
+\section*{Code and data}
+\urlstyle{same}\noindent The code, analysis plan and results are at \url{https://github.com/Min9s/momentum-paper}. The price data are public files from the Binance archive at \url{https://data.binance.vision} and are not redistributed; the code downloads them.
+
 \section*{Use of AI tools}
-\noindent Claude, an AI system made by Anthropic, was used to write and run code, search the literature, and draft and edit the text. The author set the research question and the decision rules and is responsible for the content.
+\noindent Claude, an AI system made by Anthropic, was used throughout this project. It proposed much of the research design, including the final form of the question and the decision rules, wrote and ran the code, searched the literature, and drafted the text. The author chose the topic, directed the project, approved the design before the later sample was opened, and is responsible for the content.
 
 \bibliographystyle{plainnat}
 {\small\setstretch{1.05}\bibliography{references}}
