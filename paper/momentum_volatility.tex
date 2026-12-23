@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\usepackage{booktabs,array,graphicx,setspace,microtype,xurl,float}
+\usepackage[round]{natbib}
+\usepackage[labelfont=bf,labelsep=period,font=small,justification=justified,singlelinecheck=false]{caption}
+\usepackage[hidelinks,pdftitle={What Does Short-Horizon Momentum Know That Volatility Does Not?},pdfauthor={Mingu Lee}]{hyperref}
+\setstretch{1.2}
+\renewcommand{\topfraction}{.92}\renewcommand{\textfraction}{.05}\renewcommand{\floatpagefraction}{.9}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\newcommand{\n}[1]{\ifcsname n@#1\endcsname\csname n@#1\endcsname\else\errmessage{Missing number: #1}\fi}
+\newcommand{\notes}[1]{\par\vspace{3pt}{\footnotesize\setstretch{1.05}\noindent\textit{Notes:} #1\par}}
+\newcommand{\rows}[1]{\csname @@input\endcsname #1 }
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\input{numbers.tex}
+\title{\Large\bfseries What Does Short-Horizon Momentum Know\\ That Volatility Does Not?}
+\author{Mingu Lee\\[2pt] \normalsize University of Seoul}
+\date{\normalsize December 2026}
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begin{center}\begin{minipage}{.86\linewidth}\small\setstretch{1.1}
+\textbf{Abstract.} Knowing the return over the past hour improves forecasts of volatility over the next hour. I ask how much of that improvement common volatility variables already contain, and whether the past return also helps to forecast direction. Nested forecasts separate the gain from a better variance from the gain from a better mean. The data are hourly forecasts for the 30 most traded Binance perpetual futures. Predictions and code were fixed on 2022--2024 and tested once on January 2025--September 2026. Adding the trend to a volatility model with hour-of-week effects lowers its loss by \n{new.pa}\%. With richer volatility variables, the gain is \n{new.pr}\%: \n{new.s}\% of it is absorbed, or \n{nc.s}\% without two days around the October 2025 crash. What remains is below 1\% of the loss but not zero. The direction signal in the forecast is smaller than the smallest size set in advance as meaningful.
+
+\medskip
+\noindent\textit{Keywords:} momentum, realised volatility, forecast evaluation, cryptocurrency\\
+\textit{JEL codes:} C53, C58, G17
+\end{minipage}\end{center}
+\vspace{.4em}
+
+\section{Introduction}
+
+A price that has moved a long way in one direction over the past hour tells us something about the next hour. It may say that the price will keep going, which is what traders usually mean by momentum. It may instead say only that the next move will be large, whichever way it goes. The second kind of information is about volatility, and volatility can be forecast without looking at the trend at all. This paper asks what the trend adds once ordinary volatility variables are already in the forecast.
+
+Most of what the trend adds is already in those variables. In hourly forecasts for the 30 most traded perpetual futures on Binance, from January 2025 to September 2026, adding the past 60-minute trend to a standard volatility model lowers its loss by \n{new.pa}\%. When the model also has the past price range, downside moves, market volatility and trading activity, the same trend lowers the loss by \n{new.pr}\%. The richer variables therefore absorb \n{new.s}\% of the gain. Two days around the crash of 10 October 2025 raise this share: without them it is \n{nc.s}\%.
+
+The part that remains is small but not zero, and the direction signal is smaller still. The remaining gain is below 1\% of the baseline loss, the size I set in advance as worth attention, and its interval excludes zero. The direction signal in the forecast has an interval whose upper end is \n{new.c.upratio}\% of the smallest value set as meaningful, which corresponds to an expected return of 2 basis points an hour.
+
+These numbers come from a score that separates size from direction. I start with a forecast that has a zero mean and a variance based on volatility variables. I then let the trend change the variance, and after that the mean. Under a Gaussian log score the first step gives a gain that stays the same if the future price path is turned upside down. The second step has a part that reverses. The first gain measures information about size, and the reversing part measures a signal about direction.
+
+The evidence that trends forecast volatility is not new. \citet{chicheportiche2014} find that products of past daily returns on different days help to explain the volatility of US stocks, although their coefficients are about ten times smaller than those on squared returns. \citet{blanc2017} fit a related model to intraday stock data, in which a run of returns in the same direction is followed by more volatility than returns that cancel out. I take this effect as a starting point and measure how much of its forecasting value survives stronger volatility baselines.
+
+Work on momentum usually asks about direction. \citet{moskowitz2012} report that returns persist for one to twelve months in 58 futures and forward markets, while \citet{huang2020} find little evidence of this when each asset is tested on its own. \citet{da2014} show that momentum in US stocks is stronger when past returns arrived in many small steps. At shorter horizons, \citet{shen2022} find that the first half-hour return of the Bitcoin trading day predicts the last. I study a different object, the next hour at every hour of the day, and compare the direction signal with a stated minimum size.
+
+Other papers also separate sign from magnitude, but they divide different things. \citet{anatolyev2010} model returns as the product of a sign and an absolute value. \citet{portnaya2026} splits the autocorrelation of returns into a sign part and a magnitude part. The closest study is \citet{le2026}, who splits a measure of agreement across time scales into a direction part and a volatility part and adds the measure to volatility forecasts. At the shorter of two horizons, the median gain in out-of-sample $R^2$ is 0.18 percentage points over a standard model and 0.01 over a richer one, and Binance cryptocurrencies are the one group that keeps a consistent gain. I split the score of a forecast rather than a predictor, use each asset's own past return, and test the answer on a later period.
+
+\section{Separating size from direction}
+
+The trend is the past hour's return divided by the past hour's volatility. Let $R$ be the log return over the past 60 minutes and $RV$ the realised variance over the same minutes. The trend is
+\begin{equation}
+z=\frac{R}{\sqrt{RV}} .
+\end{equation}
+If $R$ is the sum of short returns $r_1,\dots,r_m$ and $RV$ is the sum of their squares, then
+\begin{equation}
+z^2 = 1+\frac{\sum_{i\neq j} r_i r_j}{\sum_i r_i^2}.
+\label{eq:cross}
+\end{equation}
+The squared trend is large when short returns had the same sign and small when they cancelled. It does not grow merely because the price moved a lot, since that is already in $RV$. Two hours with the same realised variance can therefore have very different trends: one in which the price climbed steadily, and one in which it swung back and forth and ended where it began. The baselines below all contain past realised variance, so what they lack is the second term in (\ref{eq:cross}).
+
+Three nested forecasts of the next return give the two gains. All are normal distributions for the return $r$ over the next hour:
+\begin{equation}
+N(0,v_0),\qquad N(0,v_1),\qquad N(\mu,v_1).
+\end{equation}
+The variance $v_0$ uses volatility variables only, $v_1$ adds the trend, and the mean $\mu$ also uses the trend. The gain from each step is the rise in the log score.
+
+The first step is the \textit{size gain}. It uses $V$, the realised variance of the next hour, where the log score has $r^2$:
+\begin{equation}
+G_{\text{size}}=\tfrac12\left[\log\frac{v_0}{v_1}+V\left(\frac1{v_0}-\frac1{v_1}\right)\right].
+\label{eq:size}
+\end{equation}
+I use $V$ because it is a less noisy measure of the same variance, and I also report the version with $r^2$. Equation (\ref{eq:size}) is half the reduction in the QLIKE loss $V/v-\log(V/v)-1$. \citet{patton2011} shows that QLIKE ranks variance forecasts correctly on average even when the measure of variance is noisy, provided that the measure is unbiased. I report the size gain in two ways: in log-score units, always multiplied by 1,000, and as the percentage by which the trend lowers the QLIKE loss of the baseline.
+
+The second step is the \textit{direction gain}, and one part of it reverses with the future:
+\begin{equation}
+G_{\text{direction}}=\underbrace{\frac{r\mu}{v_1}}_{\text{sign-flipping part}}-\;\frac{\mu^2}{2v_1}.
+\label{eq:dir}
+\end{equation}
+Suppose the next hour's log-price path is reflected around its starting point. Then $r$ becomes $-r$, while $V$ and both variances are unchanged. The size gain is the same for the two paths. The first term in (\ref{eq:dir}) changes sign, and the second is a penalty for using a mean at all.
+
+The sign-flipping part is a test of direction that does not need normal returns. If the next return is symmetric around zero given the past, its expected value is zero whatever the forecast. If the forecast mean is right, its expected value is that of $\mu^2/v_1$. The converse does not hold: the sign-flipping part of a poor forecast can be zero although a better forecast would find direction. The results on direction are therefore about the forecast used here.
+
+Statistical precision alone does not say whether a gain matters, so I set two reference sizes. For size, the reference is 1\% of the baseline's QLIKE loss. For direction, it is the sign-flipping part of a correct forecast of 2 basis points an hour at the median hourly volatility of 2022--2024, $(2/\n{vol})^2=\n{thr}\times10^{-3}$. Two basis points is slightly more than the 1.5 basis points that \citet{albers2025} give as the fee for taking liquidity on Binance at the most favourable tier. It is a yardstick for size, not an estimate of trading profit.
+
+\section{Data and forecasts}
+
+The data are one-minute bars of Binance perpetual futures settled in USDT, from the exchange's public archive. On the first day of each month I take the 30 contracts with the highest median daily dollar volume over the previous 90 days. A contract needs 90 days of history to enter. The choice is made from every contract name in the archive, not only those still trading, and contracts that were later delisted stay in until their last trade. Stablecoins, indices, commodities, currencies and contracts linked to equities are excluded. Table \ref{tab:data} describes the two samples.
+
+\begin{table}[t]
+\caption{The two samples}\label{tab:data}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+& January 2022 to & January 2025 to\\
+& December 2024 & September 2026\\
+\midrule
+\rows{tab_data.tex}
+\bottomrule
+\end{tabular*}
+\notes{Thirty USDT perpetual contracts chosen at the start of each month by median dollar volume over the previous 90 days. The trend $z$ is the past 60-minute return divided by the square root of realised variance over the same minutes. A contract counts as no longer traded if its last day with positive volume in the archive under the same name is before 29 September 2026. Data from January 2021 are used only for estimation.}
+\end{table}
+
+A forecast is made every hour, on the hour, for the next 60 minutes. Using every hour avoids choosing moments at which a trend is already visible. An hour is dropped if more than 5\% of the minutes in the previous day or the previous week had no trade; gaps after the forecast time play no role. Realised variance is the sum of squared five-minute returns, averaged over the five possible starting minutes.
+
+The volatility baselines grow in steps. The first uses realised variance over the last hour only. The second is the heterogeneous autoregressive model (HAR) of \citet{corsi2009}, moved to an hourly scale: a regression of log realised variance on its values over the past hour, day and week. The third adds a separate level for each hour of the week. Intraday volatility has strong time-of-day patterns and moves together across assets \citep{zhang2024}, so a baseline without them could credit the trend with information that a clock would supply.
+
+The strong baseline adds the variables that a volatility forecaster would commonly use. These are realised variance over 15 minutes and four hours; the share of variance from falling prices and the share from the largest single move; losses over the past day and week; the volatility of Bitcoin and the average volatility of the sample; and volume and trade counts relative to their weekly norm. Its final form adds the price range, the distance between the high and the low, over one hour, four hours and one day. The range is close to the trend, because a price that moves in one direction also covers a wide range. I report the strong baseline with and without it.
+
+The trend enters each forecast in the same way. The variables $z^2$ and $z$ are added to the regression for log variance, and the mean is $\mu=b\sqrt{v_1}\,z$ with one coefficient $b$ for all contracts. Levels differ by contract and all slopes are common. Coefficients are re-estimated at the start of each month on all data available by then, beginning in January 2021. As a check on the linear form, boosted regression trees use the inputs of the strong baseline and are re-estimated every quarter.
+
+Three predictions were fixed before the second sample was downloaded. The trend improves the HAR forecast with hour-of-week effects; the improvement is smaller with the strong baseline; and the sign-flipping part is below the reference size. I wrote them after seeing the results for 2022--2024, so that period is exploratory. The models, reference sizes and code were then fixed in a private repository, and the later sample was opened once. The plan was not registered with an outside body, and readers cannot yet verify its timing. Before the test, a simulation based on 2022--2024 gave a \n{pow.full}\% chance of supporting all three predictions if the effects were as large as estimated, and only \n{pow.half}\% if the size effects were half as large.
+
+\begin{figure}[t]
+\includegraphics[width=\linewidth]{figures/baselines.pdf}
+\caption{The size gain from adding the past 60-minute trend to increasingly strong volatility baselines, one-hour forecasts.}\label{fig:baselines}
+\notes{Each point is the percentage by which the trend lowers the QLIKE loss of the baseline named below it. Baselines become richer from left to right up to the strong baseline with the range; boosted trees use the same inputs as that baseline. Bars are 98.33\% intervals from a bootstrap of seven-day blocks. Hollow markers leave out 10 and 11 October 2025 and were added after the results were seen; they are shown for the two baselines in the main comparison.}
+\end{figure}
+
+Intervals allow for dependence across contracts and over time. Gains are averaged across contracts within each hour and then within each day, and the daily series is resampled in blocks of seven days. Each interval has a level of 98.33\%, so that the three tests together have a level of 95\%. The same level is used throughout the main text.
+
+\section{Results}
+
+\subsection{2022--2024: the gain shrinks as the baseline improves}
+
+In the design period, the trend helps simple volatility forecasts more than strong ones. The left panel of Figure \ref{fig:baselines} shows the size gain at each step. It is \n{old.pa}\% of the loss for HAR with hour-of-week effects and \n{old.pr}\% for the strong baseline with the range. In log-score units the reduction is \n{old.b} with an interval of \n{old.b.i}, or \n{old.s}\% of the initial gain.
+
+These numbers depend on a few violent hours. In 2022 and 2024 taken alone, the initial gain and its reduction both have intervals above zero. In 2023 the gain is \n{y2023.a} \n{y2023.a.i} and the reduction \n{y2023.b} \n{y2023.b.i}, so neither can be told apart from zero. A single hour for Filecoin, on 16 December 2022, supplies \n{fil}\% of the gain left in the strong baseline. The direction signal was small in every year. The later sample was meant to test whether this pattern would appear again.
+
+\subsection{2025--2026: the three predictions hold}
+
+All three predictions are supported in the later sample. Table \ref{tab:hyp} gives the estimates. The trend improves the HAR forecast with hour-of-week effects by \n{new.a} \n{new.a.i}. The strong baseline reduces that gain by \n{new.b} \n{new.b.i}. The sign-flipping part is \n{new.c} \n{new.c.i}, against a reference size of \n{thr}.
+
+\begin{table}[t]
+\caption{Three predictions about the trend, before and after the later sample was opened}\label{tab:hyp}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+& & 2022--2024 & \multicolumn{2}{c}{January 2025--September 2026}\\
+\cmidrule(lr){3-3}\cmidrule(l){4-5}
+& Criterion & exploratory & all days (test) & without 10--11 Oct.\\
+\midrule
+\rows{tab_hypotheses.tex}
+\bottomrule
+\end{tabular*}
+\notes{One-hour forecasts. The test is the column ``all days''; the last column was added after its results were seen. The size gain is the rise in the log score when the trend is added to the variance forecast. The reduction is the size gain for HAR with hour-of-week effects minus the size gain for the strong baseline with the range. The sign-flipping part is measured with the strong baseline. Brackets show 98.33\% intervals from a bootstrap of seven-day blocks.}
+\end{table}
+
+\begin{table}[t]
+\caption{Size gain and direction signal by volatility baseline}\label{tab:base}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{2022--2024} & \multicolumn{3}{c}{January 2025--September 2026}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+& Baseline & Size gain & Sign-flipping & Baseline & Size gain & Sign-flipping\\
+Baseline & loss & (\% of loss) & part ($\times 10^{3}$) & loss & (\% of loss) & part ($\times 10^{3}$)\\
+\midrule
+\rows{tab_baselines.tex}
+\bottomrule
+\end{tabular*}
+\notes{Each row adds the past 60-minute trend to a different volatility baseline. The loss is QLIKE, which is zero for a perfect forecast. The reference size for the sign-flipping part is \n{thr}. ``No range'' and ``with range'' refer to the past high--low price range. Brackets show 98.33\% intervals from a bootstrap of seven-day blocks. All days are included.}
+\end{table}
+
+Most of the initial gain is absorbed by the strong baseline. The share is \n{new.s}\% \n{new.s.i} in the full sample and \n{nc.s}\% \n{nc.s.i} without the two crash days discussed below. Starting from HAR without hour-of-week effects gives \n{new.sh}\% and \n{nc.sh}\%. Table \ref{tab:base} shows where the reduction happens. Downside moves, market volatility and trading activity take the gain from \n{new.pa}\% to \n{new.strong.pct}\% of the loss, and the price range takes it to \n{new.pr}\%.
+
+A small gain remains after the strong baseline. It is \n{new.pr}\% of the loss, with an interval of \n{new.pr.i}, so it is below the 1\% reference and above zero. The estimate for 2022--2024 is similar, but its interval includes both values. Boosted trees with the same inputs also leave a small gain, \n{new.tree.pct}\% \n{new.tree.pct.i}. The remaining gain is therefore not only a product of the linear form of the baseline.
+
+The three results do not depend on the choices I checked. They hold with blocks of 1, 14 and 28 days, without the hour with the largest score change, and without hours that follow a trading halt. They also hold without 17 days that I may have seen in earlier work on other data. If squared returns replace realised variance in the score, the size gain is \n{new.time.r2} \n{new.time.r2.i} for HAR with hour-of-week effects and \n{new.range.r2} \n{new.range.r2.i} for the strong baseline.
+
+\begin{figure}[t]
+\includegraphics[width=\linewidth]{figures/quarters.pdf}
+\caption{Size gain by quarter in the later sample, before and after the strong volatility variables are added.}\label{fig:quarters}
+\notes{Averages over all contract-hours in the quarter, on a logarithmic scale, so that the length of a vertical line shows the proportion of the gain that is absorbed. Pale markers: HAR with hour-of-week effects. Dark markers: strong baseline with the range. The squares marked Q4* leave out 10 and 11 October 2025. No intervals are shown because intervals by quarter were not part of the plan.}
+\end{figure}
+
+The pattern is not confined to contracts I had studied before. Averaged over contract-hours, the trend's gain falls from \n{g.ten.a} to \n{g.ten.r} for ten contracts used in earlier work and from \n{g.oth.a} to \n{g.oth.r} for the others. The initial gain is positive for \n{bc.a} of the \n{bc.n} contracts, and the strong baseline reduces it for \n{bc.b}. The remaining gain is positive for \n{bc.r}. These counts describe the sample; they are not separate tests, because the contracts move together.
+
+\subsection{The crash of October 2025}
+
+One quarter supplies most of the average gain. Figure \ref{fig:quarters} shows both gains by quarter on a logarithmic scale. In six of the seven quarters the gain over HAR with hour-of-week effects is between \n{q.lo} and \n{q.hi}. In the fourth quarter of 2025 it is \n{q.max}. The gap comes from the crash of 10 October 2025. Bitcoin fell by \n{btc.close}\% that day and at one point by \n{btc.low}\%, and some smaller contracts fell much further.
+
+I added an analysis without these two days after seeing the results. It was not part of the plan and does not replace the test. The two days are \n{crash.rows} of \n{new.n} contract-hours, yet they account for \n{crash.a}\% of the total gain over HAR with hour-of-week effects and \n{crash.rest}\% of the total gain over the strong baseline. Almost all of the first figure comes from forecasts made at a single hour, 21:00 UTC on 10 October. All three predictions still hold without the two days, with narrower intervals (Table \ref{tab:hyp}). The initial gain falls to \n{nc.pa}\% of the loss and the remaining gain to \n{nc.pr}\%.
+
+\begin{figure}[t]
+\includegraphics[width=\linewidth]{figures/direction.pdf}
+\caption{The direction signal and the smallest size that matters, one-hour forecasts with the strong baseline.}\label{fig:direction}
+\notes{Left: the part of the log score that reverses when the future price path is reflected. The dashed line is its value for a correct forecast of 2 basis points an hour at the 2022--2024 median volatility. The hollow marker was added after the results were seen. Right: the slope of the next return, divided by forecast volatility, on the trend, estimated within each period and converted to basis points at the 2022--2024 median volatility. A typical trend is $|z|=0.905$, the root mean square in 2022--2024. Dashed lines mark 2 basis points. Bars are 98.33\% intervals from a bootstrap of seven-day blocks.}
+\end{figure}
+
+The crash changes the size of the answer more than its direction. With the crash, the trend looks valuable to a simple model and the strong variables absorb \n{new.s}\% of its gain. Without it, the trend is worth less to begin with and the strong variables absorb \n{nc.s}\%. The first figure describes the whole period and the second describes it without its most extreme event. I give both because neither alone is a fair summary. The interval for the second reaches down to just under one half.
+
+\subsection{Direction}
+
+The direction signal in the forecast is far below the reference size. The left panel of Figure \ref{fig:direction} shows the sign-flipping part in both periods and without the crash. The estimates are at most \n{old.c.ratio}\% of the reference in absolute value, and the largest upper end of an interval is \n{old.c.upratio}\% of it. Measuring the return from one minute after the forecast, to avoid the last traded price, gives \n{new.cskip} \n{new.cskip.i} in the later sample.
+
+A direct estimate of the slope gives a less definite answer for strong trends. The sign-flipping part can be small because past data led the model to a mean close to zero. The right panel of Figure \ref{fig:direction} therefore shows the slope of the next return on the trend, estimated within each period. For a typical trend in the later sample the expected return is \n{new.bp.t} basis points \n{new.bp.t.i}, which is inside the 2 basis point reference. At $|z|=2$, which few hours reach, it is \n{new.bp.two} \n{new.bp.two.i}, and the interval extends past 2 basis points. The slope was negative in 2022--2024 and positive afterwards, and neither estimate can be told apart from zero.
+
+\section{Discussion}
+
+The past trend is mostly another view of volatility at this horizon. A long one-way move widens the price range, raises the downside share when prices fall, and often happens when the whole market is moving. A forecaster who already uses these variables gains little from adding the trend. One who uses only past realised variance and the hour of the week gains more, and in this sample gained most of it in one hour of the crash.
+
+The absence of a sizeable direction signal fits what is known about short horizons. \citet{christoffersen2006} show that forecastable volatility makes the sign of returns forecastable when the expected return is not zero, and that the effect should be weak at daily and higher frequencies because expected returns are then so small. Information about the size of the next hour's move need not become information about its sign.
+
+Absorption is a statement about forecasting, not about cause. The strong baseline contains variables that overlap with the trend, above all the price range. In simulated data where the trend truly raises later variance, the strong baseline still absorbs \n{sim.absorbed}\% of the size gain (Appendix \ref{app:sim}). The results show that common variables can stand in for most of the trend's forecasting value. They do not show whether the trend, the range or something behind both moves volatility.
+
+The averages rest on rare events. QLIKE gives large weight to hours in which volatility is far above its forecast, and such hours come in clusters. This is why the interval for the initial gain in the later sample is as wide as \n{new.a.i}, and why I report the absorbed share with and without the crash. Leaving out two days after seeing their effect is a description of the sample, not a second test.
+
+The evidence comes from one exchange and one kind of asset. The contracts move together, so \n{new.contracts} contracts are far fewer than \n{new.contracts} independent cases. I have not checked the archive against the exchange's delisting notices, and some delisted contracts may be missing. The forecast allows one linear effect of the trend on the mean, common to all contracts. A different model, a shorter horizon or order-book data could give another answer about direction. The analysis does not test a trading strategy.
+
+The later sample was unused by this study, but it was not unknown. The main events of 2025 and 2026 were public before the plan was fixed, and both I and the AI system described below may have known of them. The predictions came from the earlier period, in which all three already held.
+
+\section{Conclusion}
+
+Short-horizon momentum knows a little that volatility variables do not, and what it knows is mainly about size. In hourly forecasts for heavily traded cryptocurrency futures, the past trend improves a standard volatility model. Common volatility variables absorb \n{new.s}\% of that improvement in the later sample, and \n{nc.s}\% without the two crash days. The rest is less than 1\% of the baseline loss but not zero. The direction signal in the forecast is smaller than the size set in advance as meaningful. A study that finds that a trend predicts what comes next should first check how much of the result a good volatility forecast would have delivered.
+
+\section*{Use of AI tools}
+\noindent Claude, an AI system made by Anthropic, was used to write and run code, search the literature, and draft and edit the text. The author set the research question and the decision rules and is responsible for the content.
+
+\bibliographystyle{plainnat}
+{\small\setstretch{1.05}\bibliography{references}}
+
+\clearpage
+\appendix
+\numberwithin{table}{section}
+\section*{Appendix}
+\noindent The horizons and trend strengths below were labelled exploratory before the later sample was opened. No prediction was tested on them.
+
+\section{Other forecast horizons}
+
+The size gain left by the strong baseline is clearest at horizons of an hour or less. Table \ref{tab:hor} repeats the comparison for horizons of 15 to 240 minutes, always with the past 60-minute trend. With the range included, the gain at 15, 30 and 60 minutes is positive in both periods, although two of the six intervals include zero. At 120 and 240 minutes the later estimates are negative and their intervals include zero, so adding the trend did not help there.
+
+\begin{table}[H]
+\caption{Size gain at other horizons, log-score units $\times 10^{3}$}\label{tab:hor}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{2022--2024} & \multicolumn{2}{c}{January 2025--September 2026}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Horizon (minutes) & Strong, no range & Strong, with range & Strong, no range & Strong, with range\\
+\midrule
+\rows{tab_horizons.tex}
+\bottomrule
+\end{tabular*}
+\notes{Gain from adding the past 60-minute trend to the variance forecast. Brackets show 98.33\% intervals from a bootstrap of seven-day blocks. All days are included.}
+\end{table}
+
+\section{Trend strength}
+
+Strong trends supplied most of the size gain in 2022--2024, and in the later sample only because of the crash. Table \ref{tab:str} divides contract-hours by the absolute trend. Hours with $|z|\geq 1.5$ are \n{old.strongshare}\% of the first sample and \n{new.strongshare}\% of the second. They provide \n{old.strong.ct}\% and \n{new.strong.ct}\% of the total gain over HAR with hour-of-week effects. The crash produces the second figure: without 10 and 11 October 2025 it would be \n{calm.strong}\%. The later sample therefore does not confirm that the gain is concentrated in strong trends.
+
+\begin{table}[H]
+\caption{Size gain by strength of the past trend, log-score units $\times 10^{3}$}\label{tab:str}
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{2022--2024} & \multicolumn{3}{c}{January 2025--September 2026}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+& Share of & HAR, hour & Strong, & Share of & HAR, hour & Strong,\\
+$|z|$ & hours (\%) & of week & with range & hours (\%) & of week & with range\\
+\midrule
+\rows{tab_strength.tex}
+\bottomrule
+\end{tabular*}
+\notes{Averages over contract-hours in each group. No intervals are shown; a few hours can dominate a group. All days are included.}
+\end{table}
+
+\section{An earlier result on price barriers, revisited}
+
+An earlier part of this project reached a similar conclusion with a weaker baseline. It forecast whether the price of ten contracts would hit a barrier above or below within 60 minutes, starting 15 minutes after a trend was detected, for \n{b.events} events in 2022--2024. Trend variables lowered the Brier score, the mean squared error of the probabilities, by \n{bp.gain} thousandths from a base of \n{bp.base}. Changes in the score below are also in thousandths. Of this gain, \n{bp.common} \n{bp.common.i} was the same for the real and the reflected path, and \n{bp.flip} \n{bp.flip.i} reversed.
+
+Most of that improvement disappears with the strong volatility variables. I added them to both models and computed the result once, before the later sample was opened. The improvement falls by \n{b.drop}\%, to \n{bs.gain}. The part common to both paths is \n{bs.common} \n{bs.common.i}, and the part that reverses is \n{bs.flip} \n{bs.flip.i}. Intervals in this appendix have a level of 95\%, as in the original calculation.
+
+\section{Simulated data}\label{app:sim}
+
+Simulated prices show what the method can and cannot detect. I simulated 540 days for eight assets whose log variance follows its own past, a daily cycle and a common factor. The trend raised later variance in one design, shifted the later mean in a second, and had no effect in a third. Each design was run \n{sim.n} times with the HAR and the strong baseline.
+
+The score assigns each effect to the right part. When the trend affects the mean only, the average direction gain is \n{sim.direction.range.direction} with the strong baseline, close to the true value of \n{sim.direction.oracle}, and the size gain is \n{sim.direction.range.size}. When the trend affects the variance only, the direction gain is \n{sim.size.range.direction} and the size gain is \n{sim.size.har.size} with HAR and \n{sim.size.range.size} with the strong baseline. The strong baseline thus absorbs \n{sim.absorbed}\% of a gain that is real by construction.
+
+A weak baseline can produce a small gain when there is none. With no effect of the trend, HAR still shows an average size gain of \n{sim.none.har.size}, because the trend corrects some noise in realised variance. This is under 1\% of the 2022--2024 estimate and under 2\% of the later estimate without the crash. The strong baseline shows \n{sim.none.range.size}.
+
+\section{Corrections}
+
+Three errors were found and corrected before the later sample was opened. The first overstated realised variance by a constant factor. Simulated data revealed it before any market result was computed. The other two were found after I had seen results for 2022--2024.
+
+One of them treated an exchange halt as normal trading. During the halt of 28 October 2024 the archive kept printing bars with no volume. Counting those minutes as missing changed the size gain for the strong baseline with the range from \n{h0.range}\% to \n{h1.range}\% of the loss, and for HAR with hour-of-week effects from \n{h0.time}\% to \n{h1.time}\%.
+
+The other used information from after the forecast to choose hours. The rule for missing data had looked at the whole calendar day. It now looks only at the previous day and week. The first of these size gains stayed at \n{h2.range}\%, and the second changed from \n{h1.time}\% to \n{h2.time}\%. No error was found, and nothing was changed, after the later sample was opened.
+
+\end{document}
