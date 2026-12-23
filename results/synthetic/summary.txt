@@ -1,0 +1,24 @@
+size      har   size      n=20 mean   0.984  L>0 in 20  U<0 in  0
+size      har   direction n=20 mean  -0.009  L>0 in  0  U<0 in  0
+size      har   flip      n=20 mean  -0.002  L>0 in  0  U<0 in  0
+   mean coefficients q, z, mean: [ 0.0522 -0.0002  0.0008]  oracle direction 0.0
+size      range size      n=20 mean   0.570  L>0 in 20  U<0 in  0
+size      range direction n=20 mean  -0.008  L>0 in  0  U<0 in  0
+size      range flip      n=20 mean  -0.002  L>0 in  0  U<0 in  0
+   mean coefficients q, z, mean: [0.0606 0.0001 0.0008]  oracle direction 0.0
+direction har   size      n=20 mean   0.020  L>0 in 12  U<0 in  0
+direction har   direction n=20 mean   1.223  L>0 in 20  U<0 in  0
+direction har   flip      n=20 mean   2.435  L>0 in 20  U<0 in  0
+   mean coefficients q, z, mean: [-0.0078 -0.0002  0.0504]  oracle direction 1.203
+direction range size      n=20 mean  -0.001  L>0 in  0  U<0 in  0
+direction range direction n=20 mean   1.231  L>0 in 20  U<0 in  0
+direction range flip      n=20 mean   2.445  L>0 in 20  U<0 in  0
+   mean coefficients q, z, mean: [0.0006 0.0001 0.0506]  oracle direction 1.203
+none      har   size      n=20 mean   0.020  L>0 in 14  U<0 in  0
+none      har   direction n=20 mean  -0.009  L>0 in  0  U<0 in  0
+none      har   flip      n=20 mean  -0.002  L>0 in  0  U<0 in  0
+   mean coefficients q, z, mean: [-0.008  -0.0002  0.0008]  oracle direction 0.0
+none      range size      n=20 mean  -0.001  L>0 in  0  U<0 in  0
+none      range direction n=20 mean  -0.008  L>0 in  0  U<0 in  0
+none      range flip      n=20 mean  -0.002  L>0 in  0  U<0 in  0
+   mean coefficients q, z, mean: [0.0004 0.0001 0.0008]  oracle direction 0.0

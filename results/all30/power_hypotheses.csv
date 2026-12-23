@@ -1,0 +1,9 @@
+interval level,truth,a,b,c,all three
+0.9833,estimates true,0.991,0.971,1.0,0.967
+0.9833,"size effects 75%, flip as estimated",0.545,0.467,1.0,0.435
+0.9833,"size effects 50%, flip half the threshold",0.117,0.065,1.0,0.061
+0.9833,"no effect for a and b, flip at threshold",0.002,0.002,0.012,0.0
+0.95,estimates true,0.998,0.992,1.0,0.99
+0.95,"size effects 75%, flip as estimated",0.697,0.62,1.0,0.585
+0.95,"size effects 50%, flip half the threshold",0.227,0.136,1.0,0.127
+0.95,"no effect for a and b, flip at threshold",0.009,0.009,0.028,0.001
