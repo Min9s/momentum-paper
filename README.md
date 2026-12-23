@@ -2,7 +2,7 @@
 
 Mingu Lee, University of Seoul
 
-**[Paper (PDF)](paper/momentum_volatility.pdf)** · [Korean summary, one page (PDF)](paper/summary_ko.pdf) · [Analysis plan](plan/ANALYSIS_PLAN.md)
+**[Paper (PDF)](paper/momentum_volatility.pdf)** · [Analysis plan](plan/ANALYSIS_PLAN.md)
 
 The return over the past hour helps to forecast volatility over the next hour. This paper asks how much of that help is already in common volatility variables, and whether the past return also forecasts direction. It uses hourly forecasts for the 30 most traded Binance perpetual futures.
 

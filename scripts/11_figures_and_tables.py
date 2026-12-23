@@ -2,12 +2,11 @@
 
 Usage: 11_figures_and_tables.py [OUTPUT FOLDER]    default paper/
 """
-import json, os, re, sys
+import json, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(R / "src"))
 import numpy as np, pandas as pd, matplotlib
 matplotlib.use("pdf"); import matplotlib.pyplot as plt
-from matplotlib import font_manager
 import model
 P = Path(sys.argv[1]) if len(sys.argv) > 1 else R / "paper"; (P / "figures").mkdir(parents=True, exist_ok=True); N = {}
 SIZE, PALE, DIR, INK, GREY = "#1F5A9E", "#8DB0D8", "#C8641B", "#222222", "#8A8A8A"
@@ -130,11 +129,6 @@ def baselines(periods, ticks, crash, dashes, ylabel, height=3.35):
 fig = baselines(("2022–2024 (used for design)", "January 2025–September 2026"), ["Last\nhour", "HAR", "HAR,\nhour of\nweek", "Strong,\nno\nrange", "Strong,\nwith\nrange", "Boosted\ntrees"],
                 "without 10–11\nOctober 2025", "dashes: 1% of\nbaseline loss", "Size gain from adding the trend\n(% of baseline loss)")
 fig.savefig(P / "figures/baselines.pdf", metadata=META); fig.savefig(P / "figures/baselines.png", dpi=200)
-if os.environ.get("KOREAN_FONT"):                    # path to a Korean serif font, only for the Korean summary
-    font_manager.fontManager.addfont(os.environ["KOREAN_FONT"]); ko = font_manager.FontProperties(fname=os.environ["KOREAN_FONT"]).get_name()
-    with plt.rc_context({"font.family": ["Palatino", ko]}):
-        baselines(("2022~2024년 (설계에 사용)", "2025년 1월~2026년 9월 (확인)"), ["직전\n1시간", "HAR", "HAR +\n요일·\n시각", "강한\n기준,\n범위\n제외", "강한\n기준,\n범위\n포함", "부스팅\n트리"],
-                  "10월 10~11일\n제외", "점선: 기준\n손실의 1%", "추세를 더해 줄어든 손실\n(기준 손실 대비 %)", 2.75).savefig(P / "figures/baselines_ko.pdf", metadata=META)
 
 Q = pd.read_csv(R / "results/confirmation/by_quarter.csv").set_index("g"); q4 = H["nc"]["quarter_2025Q4"]
 fig, a = plt.subplots(figsize=(6.3, 3.2)); xs = [0, 1, 2, 3, 4.6, 5.6, 6.6]
